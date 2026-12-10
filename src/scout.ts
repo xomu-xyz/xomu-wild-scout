@@ -349,8 +349,15 @@ export interface TrendingToken {
 const QUOTES = new Set(['So11111111111111111111111111111111111111112', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB']);
 
 /// tokens trending on Solana right now, one per token, most traded pool first
-export async function trending(cfg: ScoutConfig, limit = 12): Promise<TrendingToken[]> {
-  return poolTokens(await getJson(cfg, geckoRequest(cfg, '/networks/solana/trending_pools?include=base_token&page=1'), 'CoinGecko'), limit);
+export async function trending(cfg: ScoutConfig, limit = 20): Promise<TrendingToken[]> {
+  const page = (n: number) => geckoRequest(cfg, `/networks/solana/trending_pools?include=base_token&page=${n}`);
+  const first = await getJson(cfg, page(1), 'CoinGecko');
+  const out = poolTokens(first, limit);
+  if (out.length >= limit) return out;
+  // one page holds 20 pools, and repeats and quote tokens drop out, so a second page fills the list
+  const second = await getJson(cfg, page(2), 'CoinGecko').catch(() => null);
+  if (!second) return out;
+  return poolTokens({ data: [...(first?.data ?? []), ...(second?.data ?? [])], included: [...(first?.included ?? []), ...(second?.included ?? [])] }, limit);
 }
 
 /// Solana tokens whose name, symbol or address matches `q`, from CoinGecko's pool search

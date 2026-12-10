@@ -85,7 +85,32 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 46px); line-height: 1.05; }
 .tname b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
 .tname small { color: var(--muted); font-size: 12px; }
 .tnum { text-align: right; font-size: 13px; }
-.attr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+@media (max-width: 640px) {
+  #trending { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tok { grid-template-columns: 28px minmax(0, 1fr); gap: 6px 9px; padding: 10px 11px; border-radius: 14px; }
+  .tok img, .tok .noimg { width: 28px; height: 28px; border-radius: 9px; }
+  .tname b { font-size: 13px; }
+  .tname small { font-size: 11px; }
+  .tnum { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; text-align: left; font-size: 12px; }
+  .tnum b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+.src { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.02); }
+.src-item { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px 18px; }
+.src-item + .src-item { border-left: 1px solid var(--line); }
+.src-item > i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: rgba(255,255,255,.05); color: var(--sub); }
+.src-item.lead > i { background: rgba(140,197,80,.14); color: #8cc550; }
+.src-item > i.logo { background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+.src-item > i.logo img { width: 20px; height: 20px; object-fit: contain; display: block; }
+.src-item > span { display: grid; gap: 2px; min-width: 0; }
+.src-item small { font-size: 11.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.src-item b { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.src-item a { color: inherit; text-decoration: none; }
+.src-item a:hover { color: var(--gold); }
+@media (max-width: 760px) {
+  .src { grid-template-columns: minmax(0, 1fr); }
+  .src-item + .src-item { border-left: 0; border-top: 1px solid var(--line); }
+  .src-item { padding: 12px 14px; }
+}
 
 @media (max-width: 900px) {
   .hero { grid-template-columns: minmax(0, 1fr); padding: 26px; }

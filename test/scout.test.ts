@@ -135,6 +135,23 @@ describe('scout', () => {
     const { f } = fakeFetch({ trending: { data: [pool(MINT), pool(SOL), pool(MINT)], included: [tok(MINT, 'Bonk'), tok(SOL, 'Wrapped SOL')] } });
     expect((await trending({ rpc: 'https://rpc.test', fetch: f })).map((t) => [t.name, t.symbol])).toEqual([['Bonk', 'BONK']]);
   });
+
+  it('fills the trending list from the second page when the first runs short', async () => {
+    const pool = (base: string) => ({ attributes: { base_token_price_usd: '1' }, relationships: { base_token: { data: { id: `solana_${base}` } } } });
+    const tok = (a: string, name: string) => ({ type: 'token', id: `solana_${a}`, attributes: { address: a, name, symbol: name } });
+    const OTHER = 'EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm';
+    const pages: string[] = [];
+    const f: Fetch = async (url) => {
+      pages.push(url);
+      const two = url.includes('page=2');
+      return { ok: true, status: 200, json: async () => (two ? { data: [pool(OTHER)], included: [tok(OTHER, 'WIF')] } : { data: [pool(MINT)], included: [tok(MINT, 'BONK')] }) };
+    };
+    expect((await trending({ rpc: 'https://rpc.test', fetch: f }, 2)).map((t) => t.symbol)).toEqual(['BONK', 'WIF']);
+    expect(pages.filter((u) => u.includes('trending_pools'))).toHaveLength(2);
+    pages.length = 0;
+    expect(await trending({ rpc: 'https://rpc.test', fetch: f }, 1)).toHaveLength(1);
+    expect(pages).toHaveLength(1);
+  });
 });
 
 describe('the server', () => {
