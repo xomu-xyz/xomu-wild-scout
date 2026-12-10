@@ -56,16 +56,18 @@ export function app(cfg: ScoutConfig) {
     return { a: fighter(ra), b: fighter(rb), odds: brawlOdds(ra, rb, 200), reasons: brawlReasons(ra, rb) };
   });
 
-  /// the top eight trending tokens as a knockout on their numbers right now
+  /// the top sixteen trending tokens as a knockout on their numbers right now
   const today = () => day('today', async () => {
+    // keyless GeckoTerminal allows about 30 calls a minute, enough for eight reports but not sixteen
+    const want = cfg.geckoKey ? 16 : 8;
     const field: BrawlToken[] = [];
     for (const t of await hot('trending', () => trending(cfg))) {
-      if (field.length >= 8) break;
+      if (field.length >= want) break;
       const r = await report(t.mint).catch(() => null);
       if (r?.token.priceUsd) field.push(toBrawlToken(r));
     }
     if (field.length < 4) throw new ScoutError(503, 'CoinGecko is busy right now. Try again in a minute.');
-    const size = field.length >= 8 ? 8 : 4;
+    const size = [16, 8, 4].find((n) => field.length >= n) ?? 4;
     return { field: field.slice(0, size), ...runBracket(field.slice(0, size)) };
   });
 

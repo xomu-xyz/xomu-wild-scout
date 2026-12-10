@@ -6,7 +6,7 @@ const PAIRS = [
   ['Popcat vs Bonk', '7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr', 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263'],
   ['Jupiter vs Raydium', 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN', '4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R'],
 ];
-const ROUND = ['Quarterfinals', 'Semifinals', 'Final'];
+const ROUND = ['Round of 16', 'Quarterfinals', 'Semifinals', 'Final'];
 const state = { a: null, b: null };
 const label = (t) => t.token?.symbol || t.symbol || t.token?.name || t.name;
 const logo = (t, cls = '') => {

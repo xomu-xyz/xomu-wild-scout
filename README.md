@@ -4,7 +4,7 @@ Any two Solana tokens. One fight.
 
 Every Solana token gets a beast whose stats come from its live market on CoinGecko: liquidity is its health, 24h volume its attack, holders its defense, traders its speed. Pick two tokens and Token Brawl runs 200 fights between them, then tells you who won and why, in plain words. Then you can take control of either side and try to beat the numbers yourself.
 
-Every day, the eight trending Solana tokens on CoinGecko meet in a knockout. You pick the champion with your Solana wallet. At midnight UTC the bracket runs on each token's closing numbers, so the token whose market grows during the day grows a stronger beast.
+Every day, sixteen trending Solana tokens on CoinGecko meet in a knockout. You pick the champion with your Solana wallet. At midnight UTC the bracket runs on each token's closing numbers, so the token whose market grows during the day grows a stronger beast.
 
 It is built on [Xomu](https://xomu.xyz), a launchpad on Solana where every coin hatches its own beasts. This repo also has **Wild Scout**, which checks whether a token's holders could hatch Xomu with it.
 
@@ -22,7 +22,7 @@ It is built on [Xomu](https://xomu.xyz), a launchpad on Solana where every coin 
 3. **Fight 200 times.** Both sides are played by the same bot. Each fight uses three fresh beasts per token with their own moves, so matchups still matter, but the market decides most of it. The same numbers always give the same fights.
 4. **Explain it.** "BONK shrugs off hits: holders 1.0M against 265.0K." No charts to read, no jargon.
 5. **Play it.** On xomu.xyz, take either side against the bot in a full battle.
-6. **Today's Brawl.** The day's eight trending tokens as a knockout, a live "if it ended now" bracket, one champion pick per wallet, yesterday's result and the best callers.
+6. **Today's Brawl.** The day's sixteen trending tokens as a knockout, a live "if it ended now" bracket, one champion pick per wallet, yesterday's result and the best callers.
 
 ![Taking BONK into a fight against the bot](docs/fight.jpg)
 
@@ -65,7 +65,7 @@ The product is the CoinGecko data: every stat, every fight and every daily brack
 | `/onchain/search/pools?query=…&network=solana&include=base_token` | Finding a token by name or symbol |
 | `/onchain/networks/solana/tokens/{address}?include=top_pools` | Price, 24h change, liquidity and 24h volume; unique traders, buys and sells from the top pools |
 | `/onchain/networks/solana/tokens/{address}/info` | Name, logo, categories, holder count and how much the top 10 wallets hold |
-| `/onchain/networks/solana/trending_pools?include=base_token` | The daily field of eight, and the trending list |
+| `/onchain/networks/solana/trending_pools?include=base_token` | The daily field of sixteen, and the trending list of twenty (two pages when one runs short) |
 | `/simple/price?ids=solana&vs_currencies=usd` | The SOL price, for Wild Scout's hatch fee |
 
 How the numbers become a beast ([`beastStats`](src/brawl.ts)):
