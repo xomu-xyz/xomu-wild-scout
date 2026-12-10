@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wild Scout · Xomu</title>
+<meta name="description" content="Paste any Solana token and see if its holders could hatch Xomu with it.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="copy">
+      <span class="kicker"><i></i>Wild Scout · Solana tokens</span>
+      <h1>Could your coin hatch Xomu?</h1>
+      <p>Paste any Solana token. Wild Scout checks if it can become a Wild coin on <a href="https://xomu.xyz" target="_blank" rel="noreferrer">Xomu</a>: a species its holders hatch with the coin they already hold, no new token needed.</p>
+      <form id="search" class="search">
+        <input id="mint" placeholder="Token address, e.g. DezXAZ8z…B263" spellcheck="false" autocomplete="off" aria-label="Solana token address">
+        <button class="btn gold" id="go">Scout</button>
+      </form>
+      <div class="try"><span>Try</span>
+        <button data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">Bonk</button>
+        <button data-mint="EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm">dogwifhat</button>
+        <button data-mint="2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo">PayPal USD</button>
+      </div>
+      <p id="err" class="err" role="alert" hidden></p>
+    </div>
+    <ol class="how">
+      <li><b>1</b><span><strong>Scout</strong>Market and holder data from CoinGecko, the mint's rules from Solana.</span></li>
+      <li><b>2</b><span><strong>Set the egg</strong>How many tokens hatch one Xomu, and how much burns.</span></li>
+      <li><b>3</b><span><strong>Check your wallet</strong>See how many eggs the tokens you hold would hatch.</span></li>
+    </ol>
+  </header>
+
+  <section id="report" hidden></section>
+
+  <section class="trend">
+    <div class="head"><h2>Trending on Solana now</h2><span>From CoinGecko's trending pools</span></div>
+    <div id="trending" class="grid"><p class="muted">Loading…</p></div>
+  </section>
+
+  <footer class="attr">
+    <span>Market, pool and holder data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko</a>. Mint rules and balances from Solana mainnet.</span>
+    <span>Wild coins open with Xomu mainnet. Nothing here is financial advice.</span>
+  </footer>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

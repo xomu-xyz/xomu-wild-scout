@@ -1,0 +1,28 @@
+{
+  "name": "xomu-wild-scout",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Paste any Solana token and see if it can become a Wild coin on Xomu, with CoinGecko market and holder data.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xomu-xyz/xomu-wild-scout.git"
+  },
+  "homepage": "https://xomu.xyz/scout",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "dev": "tsx watch src/server.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}
