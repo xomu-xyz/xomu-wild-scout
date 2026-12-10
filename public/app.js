@@ -6,6 +6,7 @@ const HATCH_FEE_SOL = 0.005;
 function open(mint, push = true) {
   if (push && location.pathname !== `/scout/${mint}`) history.pushState(null, '', `/scout/${mint}`);
   $('mint').value = mint;
+  $('hero').classList.add('compact');
   run(mint);
 }
 
@@ -41,24 +42,26 @@ function report(r) {
         ? ['mid', 'Close', `The mint qualifies. The community meets ${met} of ${r.checks.length} goals.`]
         : ['low', 'Early', `The mint qualifies, but the community is still small: ${met} of ${r.checks.length} goals met.`];
 
-  const head = h('div', { class: 'token' },
-    t.image ? h('img', { src: t.image, alt: '' }) : h('span', { class: 'noimg big' }, t.symbol.slice(0, 2)),
-    h('div', { class: 'name' },
-      h('h2', {}, t.name, ' ', h('small', {}, t.symbol)),
-      h('code', { title: r.mint }, `${r.mint.slice(0, 6)}…${r.mint.slice(-6)}`),
-      t.links.length ? h('div', { class: 'links' }, t.links.map((l) => h('a', { href: l.url, target: '_blank', rel: 'noreferrer' }, l.label))) : null),
+  const head = h('div', { class: `headcard ${verdict[0]}` },
+    h('div', { class: 'token' },
+      t.image ? h('img', { src: t.image, alt: '' }) : h('span', { class: 'noimg big' }, t.symbol.slice(0, 2)),
+      h('div', { class: 'name' },
+        h('h2', {}, t.name, ' ', h('small', {}, t.symbol)),
+        h('code', { title: r.mint }, `${r.mint.slice(0, 6)}…${r.mint.slice(-6)}`),
+        t.links.length ? h('div', { class: 'links' }, t.links.map((l) => h('a', { href: l.url, target: '_blank', rel: 'noreferrer' }, l.label))) : null),
+      h('div', { class: 'score', style: `--p:${blocked ? 0 : met / r.checks.length}`, title: `${met} of ${r.checks.length} community goals` },
+        h('b', {}, blocked ? '–' : `${met}/${r.checks.length}`), h('small', {}, 'goals'))),
     h('dl', { class: 'stats' },
       stat('Price', price(t.priceUsd), h('small', { class: (t.change24h ?? 0) >= 0 ? 'up' : 'down' }, ' ', pct(t.change24h))),
       stat('Market cap', usd(t.marketCapUsd ?? t.fdvUsd)),
       stat('Volume 24h', usd(t.volume24hUsd)),
-      stat('Holders', num(r.community.holders))));
-
-  const v = h('div', { class: `verdict ${verdict[0]}` },
-    h('b', {}, verdict[1]), h('p', {}, verdict[2]),
-    blocked ? h('ul', {}, r.blockers.map((b) => h('li', {}, b))) : null);
+      stat('Holders', num(r.community.holders))),
+    h('div', { class: 'verdict' },
+      h('span', { class: 'mark' }, blocked ? '×' : r.readiness === 'ready' ? '✓' : 'i'),
+      h('div', {}, h('b', {}, verdict[1]), h('p', {}, verdict[2]), blocked ? h('ul', {}, r.blockers.map((b) => h('li', {}, b))) : null)));
 
   const community = h('div', { class: 'card' },
-    h('h3', {}, 'Community', h('span', {}, 'CoinGecko')),
+    h('h3', {}, h('i', {}, '1'), 'Community', h('span', {}, 'CoinGecko')),
     h('div', { class: 'checks' }, r.checks.map((c) => {
       const shown = c.key === 'liquidity' ? usd(c.value) : c.key === 'age' && c.value !== null ? c.value.toLocaleString('en-US') : num(c.value);
       const goal = c.key === 'liquidity' ? usd(c.goal) : num(c.goal, 0);
@@ -75,7 +78,7 @@ function report(r) {
   const c = r.chain;
   const badExt = c.found && c.extensions.some((e) => !e.allowed);
   const mint = h('div', { class: 'card' },
-    h('h3', {}, 'The mint', h('span', {}, 'Solana')),
+    h('h3', {}, h('i', {}, '1'), 'The mint', h('span', {}, 'Solana')),
     c.found
       ? h('ul', { class: 'rules' },
         rule('ok', 'Token program', c.program === 'spl' ? 'SPL Token' : 'Token-2022'),
@@ -83,9 +86,9 @@ function report(r) {
         rule(`${badExt ? 'no' : 'ok'}${c.extensions.length > 2 ? ' list' : ''}`, 'Extensions', c.extensions.length ? c.extensions.map((e) => e.name).join(', ') : 'None'),
         rule('fact', 'New tokens can be minted', c.mintAuthority ? 'Yes' : 'No'))
       : h('p', { class: 'muted' }, 'No mint account at this address on Solana mainnet.'),
-    h('p', { class: 'note' }, 'The Xomu program checks the first three when a Wild species is created, so every Xomu stays backed by tokens nobody can freeze, tax or hook.'));
+    h('p', { class: 'note' }, 'The first three are enforced onchain, so every Xomu stays fully backed.'));
 
-  return [head, v, h('div', { class: 'cols' }, community, mint), h('div', { class: 'cols' }, egg(r), wallet(r))];
+  return [head, h('div', { class: 'cols' }, community, mint), h('div', { class: 'cols' }, egg(r), wallet(r))];
 }
 
 const stat = (label, value, extra) => h('div', {}, h('dt', {}, label), h('dd', {}, value, extra ?? null));
@@ -93,7 +96,7 @@ const fact = (label, value) => h('li', {}, h('span', {}, label), h('b', {}, valu
 const rule = (cls, label, value) => h('li', { class: cls }, h('span', { class: 'dot' }), h('span', {}, label), h('b', {}, value));
 
 function egg(r) {
-  const card = h('div', { class: 'card' }, h('h3', {}, 'The egg', h('span', {}, 'Priced by CoinGecko')));
+  const card = h('div', { class: 'card' }, h('h3', {}, h('i', {}, '2'), 'The egg', h('span', {}, 'Priced by CoinGecko')));
   const eggTokens = r.egg.tokens;
   const p = r.token.priceUsd;
   if (!eggTokens) return card.append(h('p', { class: 'muted' }, 'CoinGecko has no price for this token yet, so the egg cannot be sized.')), card;
@@ -107,7 +110,7 @@ function egg(r) {
       cell('One egg', `${num(eggTokens, 0)} ${r.token.symbol}`, `about ${usd(eggTokens * p)}`),
       cell('Burned per hatch', num(burn), `about ${usd(burn * p)}`),
       cell('Hatch fee', `${HATCH_FEE_SOL} SOL`, `about ${r.solUsd ? usd(HATCH_FEE_SOL * r.solUsd) : '–'}`));
-    note.textContent = `1,000 hatches would burn ${num(burn * 1000)} ${r.token.symbol} (about ${usd(burn * 1000 * p)}). The rest stays inside each Xomu, and holders can melt it back into tokens.`;
+    note.textContent = `1,000 hatches burn ${num(burn * 1000)} ${r.token.symbol}, about ${usd(burn * 1000 * p)}. The rest stays inside each Xomu.`;
   };
   const slider = h('input', { type: 'range', min: 0, max: MAX_BURN_BPS, step: 500, value: 2000, oninput: (e) => draw(Number(e.target.value)) });
   draw(2000);
@@ -118,8 +121,8 @@ function egg(r) {
 const cell = (k, v, s) => h('div', {}, h('small', {}, k), h('b', {}, v), h('span', {}, s));
 
 function wallet(r) {
-  const card = h('div', { class: 'card you' }, h('h3', {}, 'Your wallet', h('span', {}, 'Solana')));
-  const body = h('div', {}, h('p', {}, `Connect a wallet to see how many eggs the ${r.token.symbol || 'tokens'} you already hold would hatch.`));
+  const card = h('div', { class: 'card you' }, h('h3', {}, h('i', {}, '3'), 'Your wallet', h('span', {}, 'Solana')));
+  const body = h('div', {}, h('p', {}, `See how many eggs your ${r.token.symbol || 'tokens'} would hatch.`));
   const provider = window.phantom?.solana ?? window.solana;
   const connect = h('button', { class: 'btn ghost', onclick: async () => {
     if (!provider) return void (body.replaceChildren(h('p', {}, 'No Solana wallet found in this browser. Install Phantom, or open this page in a wallet app.')));
@@ -158,6 +161,13 @@ async function loadTrending() {
   }
 }
 
+$('home').addEventListener('click', () => {
+  history.pushState(null, '', '/');
+  $('hero').classList.remove('compact');
+  $('report').hidden = true;
+  $('mint').value = '';
+  document.title = 'Wild Scout · Xomu';
+});
 $('search').addEventListener('submit', (e) => {
   e.preventDefault();
   const m = $('mint').value.trim();
@@ -168,6 +178,7 @@ for (const b of document.querySelectorAll('.try button')) b.addEventListener('cl
 addEventListener('popstate', () => {
   const m = location.pathname.match(/^\/scout\/([^/]+)$/)?.[1];
   if (m && isAddress(m)) open(m, false);
+  else ($('hero').classList.remove('compact'), ($('report').hidden = true));
 });
 const first = location.pathname.match(/^\/scout\/([^/]+)$/)?.[1];
 if (first && isAddress(first)) open(first, false);

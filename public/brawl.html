@@ -10,27 +10,41 @@
 <body>
 <main>
   <nav class="tabs"><a href="/brawl" class="on">Token Brawl</a><a href="/">Wild Scout</a></nav>
-  <header class="hero brawl">
+  <header class="hero brawl" id="hero">
     <div class="copy">
+      <button class="home" id="home" type="button">Token Brawl</button>
       <span class="kicker"><i></i>Token Brawl · Solana</span>
-      <h1>Any two tokens. One fight.</h1>
-      <p>Every Solana token gets a beast built from its live market: liquidity is its health, volume its attack, holders its defense, traders its speed. Pick two and see who wins 200 fights.</p>
+      <h1>Any two tokens.<br>One fight.</h1>
+      <p>Live CoinGecko data turns every Solana token into a beast. Pick two and watch them fight.</p>
+      <div class="pickers">
+        <div class="pick" id="pick-a"><small>First token</small></div>
+        <button class="vs" id="swap" type="button" aria-label="Swap sides">VS</button>
+        <div class="pick" id="pick-b"><small>Second token</small></div>
+      </div>
+      <div class="try" id="pairs"><span>Try</span></div>
+      <p id="err" class="err" role="alert" hidden></p>
     </div>
-    <div class="pickers">
-      <div class="pick" id="pick-a"><small>First token</small></div>
-      <span class="vs">VS</span>
-      <div class="pick" id="pick-b"><small>Second token</small></div>
+    <div class="map" aria-label="How a market becomes a beast">
+      <small>The market makes the beast</small>
+      <div><span>Liquidity</span><i>›</i><b>Health</b></div>
+      <div><span>Volume 24h</span><i>›</i><b>Attack</b></div>
+      <div><span>Holders</span><i>›</i><b>Defense</b></div>
+      <div><span>Traders 24h</span><i>›</i><b>Speed</b></div>
+      <p>Price momentum boosts every stat.</p>
     </div>
-    <div class="try" id="pairs"><span>Try</span></div>
-    <p id="err" class="err" role="alert" hidden></p>
   </header>
 
   <section id="match" hidden></section>
 
+  <section class="trend" id="hot" hidden>
+    <div class="head"><h2>Trending fights</h2><span>Hot on CoinGecko right now</span></div>
+    <div id="pairs-hot" class="pairs"></div>
+  </section>
+
   <section class="trend">
-    <div class="head"><h2>Today's top eight</h2><span>CoinGecko's trending Solana tokens as a knockout, on their numbers right now</span></div>
+    <div class="head"><div><span class="kicker"><i></i>Daily · trending tokens</span><h2>Today's knockout</h2></div><a class="btn gold" href="https://xomu.xyz/brawl" target="_blank" rel="noreferrer">Pick a champion</a></div>
+    <p class="intro">Trending Solana tokens as a knockout, on their numbers right now.</p>
     <div id="today"><p class="muted">Loading…</p></div>
-    <p class="note">Pick a champion with your wallet and see yesterday's result on <a href="https://xomu.xyz/brawl" target="_blank" rel="noreferrer">xomu.xyz/brawl</a>.</p>
   </section>
 
   <footer class="attr">
