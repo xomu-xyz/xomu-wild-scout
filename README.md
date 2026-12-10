@@ -1,27 +1,30 @@
-# Wild Scout
+# Token Brawl
 
-Paste any Solana token and see if its holders could hatch [Xomu](https://xomu.xyz) with it.
+Any two Solana tokens. One fight.
 
-Xomu is a launchpad on Solana where every coin hatches its own beasts and holders battle with them. **Wild coins** bring that to tokens that already exist: a community keeps its token, its liquidity and its chart, and gets a species its holders hatch by depositing the token they already hold. Part of each deposit burns; the rest stays inside the Xomu and can be melted back into tokens.
+Every Solana token gets a beast whose stats come from its live market on CoinGecko: liquidity is its health, 24h volume its attack, holders its defense, traders its speed. Pick two tokens and Token Brawl runs 200 fights between them, then tells you who won and why, in plain words. Then you can take control of either side and try to beat the numbers yourself.
 
-Wild Scout answers the first question a community asks: can our coin do this, and what would it look like?
+Every day, the eight trending Solana tokens on CoinGecko meet in a knockout. You pick the champion with your Solana wallet. At midnight UTC the bracket runs on each token's closing numbers, so the token whose market grows during the day grows a stronger beast.
 
-- **Live:** [xomu.xyz/scout](https://xomu.xyz/scout) (inside the Xomu app, with the species art)
-- **This repo:** the same scout as a small standalone app you can run in a minute
+It is built on [Xomu](https://xomu.xyz), a launchpad on Solana where every coin hatches its own beasts. This repo also has **Wild Scout**, which checks whether a token's holders could hatch Xomu with it.
+
+- **Live:** [xomu.xyz/brawl](https://xomu.xyz/brawl), with the 3D beasts, playable fights and daily picks
+- **Wild Scout:** [xomu.xyz/scout](https://xomu.xyz/scout)
+- **This repo:** both as a small standalone app you can run in a minute
 - **Demo video:** _link coming_
 
-![A scout report for Bonk](docs/report.jpg)
+![Bonk against dogwifhat on xomu.xyz/brawl](docs/brawl.jpg)
 
 ## What it does
 
-1. **Scouts the token.** Price, market cap, liquidity, volume, holders, holder spread, trades and pool age, from the CoinGecko API.
-2. **Reads the mint on Solana.** Token program, freeze authority, mint authority and every Token-2022 extension, decoded from the mint account itself.
-3. **Gives a verdict.** Whether the Xomu program would accept the mint, and how ready the community is against four goals.
-4. **Sizes the egg.** How many tokens hatch one Xomu at today's price, how much burns per hatch, and the hatch fee in dollars.
-5. **Checks your wallet.** Connect a Solana wallet to see how many eggs the tokens you hold would hatch.
-6. **Shows trending tokens.** CoinGecko's trending Solana pools, one click to scout each.
+1. **Find any token.** Type a name or symbol; the search comes from CoinGecko's onchain pool search. An address works too.
+2. **Build its beast.** Four stats, each read from one market number and shown next to it, so anyone can see why a beast is strong or weak. Its element and class come from the token's name and categories.
+3. **Fight 200 times.** Both sides are played by the same bot. Each fight uses three fresh beasts per token with their own moves, so matchups still matter, but the market decides most of it. The same numbers always give the same fights.
+4. **Explain it.** "BONK shrugs off hits: holders 1.0M against 265.0K." No charts to read, no jargon.
+5. **Play it.** On xomu.xyz, take either side against the bot in a full battle.
+6. **Today's Brawl.** The day's eight trending tokens as a knockout, a live "if it ended now" bracket, one champion pick per wallet, yesterday's result and the best callers.
 
-![The species preview on xomu.xyz/scout](docs/species.jpg)
+![Taking BONK into a fight against the bot](docs/fight.jpg)
 
 ## Run it
 
@@ -35,9 +38,9 @@ cp .env.example .env
 npm start
 ```
 
-Open http://localhost:3000 and pick Bonk, or paste any Solana token address.
+Open http://localhost:3000/brawl and pick Bonk vs dogwifhat, or search for any Solana token. Wild Scout is at http://localhost:3000.
 
-It works without a key: the onchain data then comes from the keyless GeckoTerminal API, which is CoinGecko's own onchain API with a lower rate limit. For full use, put a CoinGecko key in `.env`:
+It runs without a key on CoinGecko's keyless onchain API (GeckoTerminal), which allows about 30 calls a minute. For full use, put a CoinGecko key in `.env`:
 
 | Variable | What it is |
 | --- | --- |
@@ -49,56 +52,61 @@ It works without a key: the onchain data then comes from the keyless GeckoTermin
 The key never reaches the browser: the page calls this server, and the server calls CoinGecko.
 
 ```bash
-npm test          # 16 tests, no network needed
+npm test          # 21 tests, no network needed
 npm run typecheck
 ```
 
 ## How CoinGecko API is used
 
-All market and community data comes from CoinGecko's onchain endpoints on the `solana` network. See [`src/scout.ts`](src/scout.ts).
+The product is the CoinGecko data: every stat, every fight and every daily bracket comes from it. All calls use the onchain endpoints on the `solana` network. See [`src/scout.ts`](src/scout.ts) and [`src/brawl.ts`](src/brawl.ts).
 
 | Endpoint | Used for |
 | --- | --- |
-| `/onchain/networks/solana/tokens/{address}?include=top_pools` | Price, market cap, FDV, liquidity, 24h volume, and the top pools with their 24h buys, sells, unique traders, price change and creation date |
-| `/onchain/networks/solana/tokens/{address}/info` | Name, logo, links, categories, holder count and how much the top 10 wallets hold |
-| `/onchain/networks/solana/trending_pools?include=base_token` | The trending list on the home screen |
-| `/simple/price?ids=solana&vs_currencies=usd` | The SOL price, to show the hatch fee in dollars |
+| `/onchain/search/pools?query=…&network=solana&include=base_token` | Finding a token by name or symbol |
+| `/onchain/networks/solana/tokens/{address}?include=top_pools` | Price, 24h change, liquidity and 24h volume; unique traders, buys and sells from the top pools |
+| `/onchain/networks/solana/tokens/{address}/info` | Name, logo, categories, holder count and how much the top 10 wallets hold |
+| `/onchain/networks/solana/trending_pools?include=base_token` | The daily field of eight, and the trending list |
+| `/simple/price?ids=solana&vs_currencies=usd` | The SOL price, for Wild Scout's hatch fee |
 
-From that data Wild Scout works out:
+How the numbers become a beast ([`beastStats`](src/brawl.ts)):
 
-- **Community readiness:** holders (goal 2,000), liquidity (goal $50K), unique traders in 24h across the top pools (goal 200) and days since the first pool (goal 30). All four met is "Ready", two or three is "Close", fewer is "Early".
-- **The egg:** tokens worth about $5 at the current price, rounded to a number people can say (1, 2 or 5 times a power of ten).
-- **The burn:** tokens burned per hatch and per 1,000 hatches, in tokens and dollars.
+| Stat | From | Scale (log) |
+| --- | --- | --- |
+| Health | Liquidity | $5K to $20M |
+| Attack | 24h volume | $10K to $100M |
+| Defense | Holders, and how spread out they are (top 10 share) | 100 to 1M holders |
+| Speed | Unique traders in 24h | 20 to 50K |
+| Momentum | 24h price change | lifts or lowers every stat a little |
 
-Answers are cached for a minute per token and two minutes for the trending list, so a shared link does not spend the quota. CoinGecko's attribution is shown at the bottom of the page.
+Answers are cached for a minute per token, two minutes for trending and five for searches, so a shared link does not spend the quota. CoinGecko is credited wherever its data is shown.
 
 ## How Solana is used
 
-- **The mint account, over RPC** (`getAccountInfo`). Wild Scout decodes the SPL Token and Token-2022 mint layouts itself, including the Token-2022 extension list. These are the rules the Xomu program enforces when a Wild species is created: no freeze authority, and no extension other than metadata and groups, so no transfer fee, transfer hook, permanent delegate, pausable or confidential transfers. A mint that breaks them gets a plain-English reason for each.
-- **The holder's wallet.** Connecting a wallet (Phantom or any wallet that injects `window.solana`) reads the holder's balance of that token (`getTokenAccountsByOwner`) and turns it into eggs.
-- **The Xomu program** on devnet is where Wild species live today: [$tWILD](https://xomu.xyz/coins) is a test token with its own Wildling species. Wild coins open on mainnet with Xomu's mainnet launch.
+- **Every fighter is a Solana token**, found and read by its mint address on Solana mainnet.
+- **Picks are signed by a Solana wallet.** On xomu.xyz, picking a champion signs you in with Sign-In With Solana (the wallet signs a message; it costs nothing and moves no funds), and each wallet gets one pick a day on the leaderboard.
+- **Wild Scout reads the mint account** over RPC (`getAccountInfo`) and decodes the SPL Token and Token-2022 layouts, including the extension list, to check the rules the Xomu program enforces for a Wild species. It also reads a connected wallet's balance of the token (`getTokenAccountsByOwner`).
+- **The beasts and the battle engine are Xomu's.** Xomu is a Solana program (devnet today) where every coin hatches its own beasts; Token Brawl gives every token on Solana one, no launch needed. The engine is open source: [@xomu/engine](https://www.npmjs.com/package/@xomu/engine).
 
-![A mint the program would refuse](docs/refused.jpg)
+![Wild Scout: a scout report for Bonk](docs/report.jpg)
 
 ## Built for the Long Tail hackathon
 
-Xomu existed before this hackathon. Everything in this repo, and the `/scout` page and `/api/scout` routes in the Xomu app, were built from 1 December 2026:
+Xomu existed before this hackathon. Everything in this repo, and the `/brawl` and `/scout` pages with their APIs on xomu.xyz, were built from 1 December 2026:
 
-- the CoinGecko client and report builder
-- the mint decoder for SPL Token and Token-2022
-- the readiness goals, egg sizing and burn maths
-- the wallet balance check
+- Token Brawl: the market-to-beast stats, the 200-fight matchup, the reasons, the playable fight against the bot, search by name
+- Today's Brawl: the daily field from trending tokens, wallet picks, settlement on closing numbers, the leaderboard
+- Wild Scout: the CoinGecko client, the SPL Token and Token-2022 mint decoder, the readiness goals, egg sizing and the wallet check
 - this standalone app and its tests
-- the `/scout` page on xomu.xyz with the species preview
 
-What came before: the Xomu program itself, including the Wild species instruction and its mint checks, and the species art.
+What came before: the Xomu program, its battle engine (published as @xomu/engine), the beast art and the rest of xomu.xyz.
 
 ## Layout
 
 ```
-src/scout.ts     CoinGecko client, mint decoder, report builder
-src/server.ts    HTTP server: the page and /api/scout, /api/trending, /api/balance
-public/          the page (plain HTML, CSS and JS)
+src/brawl.ts     market numbers to beast stats, fights, odds, reasons, the daily knockout
+src/scout.ts     CoinGecko client, mint decoder, Wild Scout report
+src/server.ts    HTTP server: the pages and /api/brawl, /api/search, /api/scout, /api/trending
+public/          the pages (plain HTML, CSS and JS)
 test/            unit and server tests with fixtures
 ```
 

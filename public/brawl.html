@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Brawl · Xomu</title>
+<meta name="description" content="Any two Solana tokens fight as beasts built from their live CoinGecko market data.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <nav class="tabs"><a href="/brawl" class="on">Token Brawl</a><a href="/">Wild Scout</a></nav>
+  <header class="hero brawl">
+    <div class="copy">
+      <span class="kicker"><i></i>Token Brawl · Solana</span>
+      <h1>Any two tokens. One fight.</h1>
+      <p>Every Solana token gets a beast built from its live market: liquidity is its health, volume its attack, holders its defense, traders its speed. Pick two and see who wins 200 fights.</p>
+    </div>
+    <div class="pickers">
+      <div class="pick" id="pick-a"><small>First token</small></div>
+      <span class="vs">VS</span>
+      <div class="pick" id="pick-b"><small>Second token</small></div>
+    </div>
+    <div class="try" id="pairs"><span>Try</span></div>
+    <p id="err" class="err" role="alert" hidden></p>
+  </header>
+
+  <section id="match" hidden></section>
+
+  <section class="trend">
+    <div class="head"><h2>Today's top eight</h2><span>CoinGecko's trending Solana tokens as a knockout, on their numbers right now</span></div>
+    <div id="today"><p class="muted">Loading…</p></div>
+    <p class="note">Pick a champion with your wallet and see yesterday's result on <a href="https://xomu.xyz/brawl" target="_blank" rel="noreferrer">xomu.xyz/brawl</a>.</p>
+  </section>
+
+  <footer class="attr">
+    <span>Prices, liquidity, volume, holders and traders by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko</a>. Fights run on <a href="https://www.npmjs.com/package/@xomu/engine" target="_blank" rel="noreferrer">@xomu/engine</a>.</span>
+    <span>A game, not a rating. Nothing here is financial advice.</span>
+  </footer>
+</main>
+<script type="module" src="/brawl.js"></script>
+</body>
+</html>

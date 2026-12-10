@@ -350,7 +350,18 @@ const QUOTES = new Set(['So11111111111111111111111111111111111111112', 'EPjFWdd5
 
 /// tokens trending on Solana right now, one per token, most traded pool first
 export async function trending(cfg: ScoutConfig, limit = 12): Promise<TrendingToken[]> {
-  const body = await getJson(cfg, geckoRequest(cfg, '/networks/solana/trending_pools?include=base_token&page=1'), 'CoinGecko');
+  return poolTokens(await getJson(cfg, geckoRequest(cfg, '/networks/solana/trending_pools?include=base_token&page=1'), 'CoinGecko'), limit);
+}
+
+/// Solana tokens whose name, symbol or address matches `q`, from CoinGecko's pool search
+export async function searchTokens(cfg: ScoutConfig, q: string, limit = 8): Promise<TrendingToken[]> {
+  const query = q.trim().slice(0, 60);
+  if (query.length < 2) return [];
+  return poolTokens(await getJson(cfg, geckoRequest(cfg, `/search/pools?query=${encodeURIComponent(query)}&network=solana&include=base_token&page=1`), 'CoinGecko'), limit);
+}
+
+/// one entry per base token from a list of pools, skipping SOL and the dollar stablecoins
+function poolTokens(body: any, limit: number): TrendingToken[] {
   const tokens = new Map<string, any>();
   for (const x of body?.included ?? []) if (x?.type === 'token') tokens.set(x.id, x.attributes ?? {});
   const out: TrendingToken[] = [];
