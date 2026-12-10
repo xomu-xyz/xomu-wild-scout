@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { beastStats, brawlOdds, brawlTeam, logGene, runBracket, suggestLook, type BrawlToken } from '../src/brawl';
+import { tactics } from '@xomu/engine';
+import { beastStats, BOARD_SIZE, brawlBoard, brawlOdds, brawlTeam, logGene, runBracket, suggestLook, type BrawlToken } from '../src/brawl';
 import { createServer, type Server } from 'node:http';
 import { app } from '../src/server';
 
@@ -8,6 +9,20 @@ const tok = (n: number, o: Partial<{ liq: number; vol: number; holders: number; 
   mint: mint(n),
   token: { name: o.name ?? `Token ${n}`, symbol: `T${n}`, image: null, priceUsd: 1, change24h: o.change ?? 0, liquidityUsd: o.liq ?? 100_000, volume24hUsd: o.vol ?? 500_000, categories: [] },
   community: { holders: o.holders ?? 5_000, top10Pct: 30, traders24h: o.traders ?? 400, buys24h: 300, sells24h: 280 },
+});
+
+describe('the 4v4 board', () => {
+  it('puts four beasts a side on the board with their Brawl stats, and a bot game ends', () => {
+    const strong = brawlTeam(tok(1, { liq: 10_000_000, holders: 500_000 }), undefined, 0, BOARD_SIZE);
+    const weak = brawlTeam(tok(2, { liq: 20_000, holders: 300 }), undefined, 0, BOARD_SIZE);
+    expect(strong.map((x) => x.stage)).toEqual([1, 2, 2, 3]);
+    let s = brawlBoard(strong, weak, 7);
+    expect(s.units.filter((u) => u.side === 0)).toHaveLength(4);
+    expect(s.units[0].maxHp).toBeGreaterThan(s.units[4].maxHp * 1.3);
+    const bot = tactics.tacticsBot(1, 7);
+    for (let n = 0; s.winner === null && n < 400; n++) s = tactics.applyAction(s, s.toAct, bot.choose(s, s.toAct)).state;
+    expect(s.winner).toBe(0);
+  });
 });
 
 describe('beast stats', () => {

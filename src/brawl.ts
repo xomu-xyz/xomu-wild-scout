@@ -1,6 +1,6 @@
 // Token Brawl: any Solana token becomes a beast whose stats come from its CoinGecko market data
 import {
-  applyReplacement, ARCHETYPES, chainXomu, createBattle, deriveChainSpecies, ELEMENTS, hash32, intermediate, needsReplacement, PALETTE_HUES, seedRng, step,
+  applyReplacement, ARCHETYPES, chainXomu, createBattle, deriveChainSpecies, ELEMENTS, finalStats, hash32, intermediate, needsReplacement, PALETTE_HUES, seedRng, step, tactics,
   type RuleOverrides, type Species, type Xomu,
 } from '@xomu/engine';
 import type { ScoutReport } from './scout';
@@ -14,6 +14,12 @@ export type BrawlToken = Pick<ScoutReport, 'mint'> & {
 /// genes swing stats by ±40% and the 24h move by ±10%, so the market decides more than luck
 export const BRAWL_RULES: RuleOverrides = { geneRange: 0.8, marketRange: 0.2 };
 export const TEAM_SIZE = 3;
+/// the squad each token brings to the 4v4 board
+export const BOARD_SIZE = tactics.MAX_UNITS;
+const RANKS: Record<number, { stage: 1 | 2 | 3; name: string }[]> = {
+  3: [{ stage: 1, name: 'Hatchling' }, { stage: 2, name: 'Warrior' }, { stage: 3, name: 'Legend' }],
+  4: [{ stage: 1, name: 'Hatchling' }, { stage: 2, name: 'Warrior' }, { stage: 2, name: 'Guard' }, { stage: 3, name: 'Legend' }],
+};
 
 const CLASS_WORDS: [string, RegExp][] = [
   ['dog', /\b(dog|doge|inu|wif|shib|puppy|pup|bonk|corgi|shiba)\b/],
@@ -111,17 +117,32 @@ export function brawlSpecies(r: BrawlToken, look = suggestLook(r)): Species {
 }
 
 /// three of the token's beasts: the same market stats, each with its own moves, nature and trait
-export function brawlTeam(r: BrawlToken, look = suggestLook(r), roll = 0): Xomu[] {
+export function brawlTeam(r: BrawlToken, look = suggestLook(r), roll = 0, size = TEAM_SIZE): Xomu[] {
   const species = brawlSpecies(r, look);
   const { stats, momentum } = beastStats(r);
   const g = (k: StatKey) => stats.find((s) => s.key === k)!.gene;
   const genes: Xomu['genes'] = { hp: g('hp'), atk: g('atk'), def: g('def'), spd: g('spd') };
-  return Array.from({ length: TEAM_SIZE }, (_, i) => {
+  return (RANKS[size] ?? RANKS[TEAM_SIZE]).map(({ stage, name }, i) => {
     const dna = new Uint8Array(32);
     new DataView(dna.buffer).setUint32(8, hash32(roll ? `${r.mint}:${roll}:${i}` : `${r.mint}:${i}`), true);
     const x = chainXomu(species, dna, 0, false, look.palette, momentum);
-    return { ...x, genes, rarity: 'common', market: momentum, stage: (i + 1) as 1 | 2 | 3, nickname: `${r.token.symbol || r.token.name} ${['Hatchling', 'Warrior', 'Legend'][i]}` };
+    return { ...x, genes, rarity: 'common', market: momentum, stage, nickname: `${r.token.symbol || r.token.name} ${name}` };
   });
+}
+
+/// a 4v4 Tactics board where each beast keeps its Brawl stats, so the market still decides
+export function brawlBoard(mine: Xomu[], foes: Xomu[], seed: number): tactics.TacticsState {
+  const s = tactics.newTacticsMatch([mine, foes], seed);
+  const all = [...mine, ...foes];
+  for (const u of s.units) {
+    const st = finalStats(all[u.id], BRAWL_RULES);
+    u.hp = u.maxHp = Math.round(st.hp * tactics.HP_SCALE);
+    Object.assign(u, { atk: st.atk, def: st.def, spd: st.spd });
+  }
+  const spd = [0, 1].map((side) => s.units.reduce((n, u) => n + (u.side === side ? u.spd : 0), 0));
+  if (spd[0] !== spd[1]) s.first = s.toAct = spd[0] > spd[1] ? 0 : 1;
+  s.energy = [0, 1].map((side) => tactics.START_ENERGY[side === s.first ? 0 : 1]) as [number, number];
+  return s;
 }
 
 /// one bot-vs-bot fight to the end; returns the winner (2 is a draw)
