@@ -144,6 +144,28 @@ async function loadHot() {
   }
 }
 
+// the knockout as columns of matches joined by lines; the winner of each is lit
+function bracket(d, by, rounds, champ) {
+  const open = (m) => (go(m.a, m.b), scrollTo({ top: 0, behavior: 'smooth' }));
+  const final = d.matches.find((m) => m.round === rounds[rounds.length - 1]);
+  const cols = rounds.map((r, ri) => {
+    const ms = d.matches.filter((m) => m.round === r);
+    const cls = `round${ri ? ' in' : ''}${ri < rounds.length - 1 || champ ? ' out' : ''}${ms.length > 1 ? ' pairs' : ''}`;
+    return h('div', { class: cls }, h('small', {}, ROUND[ROUND.length - rounds.length + r - 1]),
+      h('div', { class: 'col' }, ms.map((m) => h('div', { class: 'slot' }, h('button', { class: 'match', onclick: () => open(m) },
+        [m.a, m.b].map((mint, i) => {
+          const odds = i ? m.odds.b : m.odds.a;
+          return h('span', { class: `brow${mint === m.winner ? ' won' : ''}`, style: `--w:${odds}%` }, logo(by.get(mint)), h('b', {}, label(by.get(mint))), h('em', {}, String(odds)));
+        }))))));
+  });
+  if (champ) {
+    const won = final ? (final.winner === final.a ? final.odds.a : final.odds.b) : null;
+    cols.push(h('div', { class: 'round in' }, h('small', {}, 'Champion'), h('div', { class: 'col' }, h('div', { class: 'slot' },
+      h('div', { class: 'crown' }, logo(champ), h('b', {}, label(champ)), h('span', {}, champ.token.name), won === null ? null : h('small', {}, `Wins the final ${won} of 100`))))));
+  }
+  return h('div', { class: 'bracket' }, cols);
+}
+
 async function loadToday() {
   const box = $('today');
   try {
@@ -155,11 +177,7 @@ async function loadToday() {
       h('div', { class: 'field' }, d.field.map((t, i) => h('button', { class: `ftok${t.mint === d.champion ? ' lead' : ''}`, onclick: () => (go(t.mint), scrollTo({ top: 0, behavior: 'smooth' })) },
         h('span', { class: 'seed' }, String(i + 1)), logo(t), h('b', { title: t.token.name }, label(t)), h('small', { class: tone(t.token.change24h) }, pct(t.token.change24h))))),
       h('div', { class: 'card' }, h('h3', {}, 'If it ended now', h('span', {}, 'Live CoinGecko numbers')),
-        h('div', { class: 'bracket' },
-          rounds.map((r) => h('div', { class: 'round' }, h('small', {}, ROUND[ROUND.length - rounds.length + r - 1]),
-            d.matches.filter((m) => m.round === r).map((m) => h('button', { class: 'match', onclick: () => (go(m.a, m.b), scrollTo({ top: 0, behavior: 'smooth' })) },
-              [m.a, m.b].map((mint, i) => h('span', { class: mint === m.winner ? 'won' : '' }, logo(by.get(mint)), h('b', {}, label(by.get(mint))), h('em', {}, String(i ? m.odds.b : m.odds.a)))))))),
-          champ ? h('div', { class: 'round' }, h('small', {}, 'Champion'), h('div', { class: 'champ' }, logo(champ), h('div', {}, h('b', {}, label(champ)), h('small', {}, champ.token.name)))) : null),
+        bracket(d, by, rounds, champ),
         h('p', { class: 'note' }, 'Fights won out of 100. Tap a match for details.')));
   } catch (e) {
     box.replaceChildren(h('p', { class: 'muted' }, e.message));
